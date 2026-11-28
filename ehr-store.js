@@ -348,9 +348,6 @@
 ```[cite: 2, 3, 4, 5, 6, 7]
 
 ---
-
-### 2. الصفحة الرئيسية (`index.html`)
-
 ```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">

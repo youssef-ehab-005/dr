@@ -349,7 +349,6 @@
 
 ---
 
-### 2. الصفحة الرئيسية (`index.html`)
 
 ```html
 <!DOCTYPE html>

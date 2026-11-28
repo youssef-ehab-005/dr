@@ -246,4 +246,109 @@
       medicalId: "MED-2026-" + Math.floor(1000 + Math.random() * 9000),
       bloodType: "غير محدد",
       allergies: "لا يوجد",
-      chronic: "
+      chronic: "لا يوجد",
+      appointments: [],
+      prescriptions: [],
+      results: [],
+      pendingLabRequests: [],
+      pendingScans: [],
+      completedReports: [],
+      activeAdmissions: [],
+      internalOrders: [],
+      dischargeRecords: [],
+      archive: []
+    };
+    var merged = Object.assign(base, p || {});
+    merged.appointments = merged.appointments || [];
+    merged.prescriptions = merged.prescriptions || [];
+    merged.results = merged.results || [];
+    merged.pendingLabRequests = merged.pendingLabRequests || [];
+    merged.pendingScans = merged.pendingScans || [];
+    merged.completedReports = merged.completedReports || [];
+    merged.activeAdmissions = merged.activeAdmissions || [];
+    merged.internalOrders = merged.internalOrders || [];
+    merged.dischargeRecords = merged.dischargeRecords || [];
+    merged.archive = merged.archive || [];
+    return merged;
+  }
+
+  function loadDB() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        var fresh = clone(DEFAULT_DB);
+        saveDB(fresh, false);
+        return fresh;
+      }
+      var parsed = JSON.parse(raw);
+      parsed.patients = parsed.patients || {};
+      Object.keys(parsed.patients).forEach(function (phone) {
+        parsed.patients[phone] = ensurePatientShape(parsed.patients[phone], phone);
+      });
+      parsed.branchInventories = parsed.branchInventories || clone(DEFAULT_DB.branchInventories);
+      parsed.dispenseHistory = parsed.dispenseHistory || [];
+      return parsed;
+    } catch (e) {
+      return clone(DEFAULT_DB);
+    }
+  }
+
+  function saveDB(db, notify) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    } catch (e) {}
+    if (notify !== false) {
+      listeners.forEach(function (fn) {
+        try { fn(db); } catch (e) {}
+      });
+    }
+  }
+
+  function resetDB() {
+    var fresh = clone(DEFAULT_DB);
+    saveDB(fresh, true);
+    return fresh;
+  }
+
+  function getOrCreatePatient(db, phone) {
+    var clean = (phone || "").replace(/\s+/g, "");
+    if (!clean) return null;
+    if (!db.patients[clean]) {
+      db.patients[clean] = ensurePatientShape({
+        archive: [{ date: "2026-11-28", type: "فتح ملف", title: "إنشاء السجل الطبي الموحد", note: "تم تسجيل الحساب برقم الهاتف " + clean }]
+      }, clean);
+    } else {
+      db.patients[clean] = ensurePatientShape(db.patients[clean], clean);
+    }
+    return db.patients[clean];
+  }
+
+  function subscribe(fn) {
+    listeners.push(fn);
+  }
+
+  window.addEventListener("storage", function (ev) {
+    if (ev.key === STORAGE_KEY) {
+      var db = loadDB();
+      listeners.forEach(function (fn) {
+        try { fn(db); } catch (e) {}
+      });
+    }
+  });
+
+  window.EHRStore = {
+    load: loadDB,
+    save: saveDB,
+    reset: resetDB,
+    getOrCreatePatient: getOrCreatePatient,
+    subscribe: subscribe,
+    today: function () { return "2026-11-28"; }
+  };
+})(window);
+```[cite: 10]
+
+### بعد لصق الكود في `ehr-store.js`
+1. احفظ الملف (`Commit changes`) على GitHub وانتظر لحظات حتى ينتهي نشر GitHub Pages[cite: 11].
+2. افتح `patient.html` واضغط **Cmd + Shift + R** (على Mac) أو **Ctrl + Shift + R** (على Windows)، ثم جرّب زر **«دخول إلى ملفي الطبي»**[cite: 11].
+
+لو ظهر أي خطأ جديد في الـ Console بعد التحديث، ابعت لي صورته ونكمله فورًا.

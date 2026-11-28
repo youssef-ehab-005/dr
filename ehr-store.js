@@ -345,10 +345,3 @@
     today: function () { return "2026-11-28"; }
   };
 })(window);
-```[cite: 10]
-
-### بعد لصق الكود في `ehr-store.js`
-1. احفظ الملف (`Commit changes`) على GitHub وانتظر لحظات حتى ينتهي نشر GitHub Pages[cite: 11].
-2. افتح `patient.html` واضغط **Cmd + Shift + R** (على Mac) أو **Ctrl + Shift + R** (على Windows)، ثم جرّب زر **«دخول إلى ملفي الطبي»**[cite: 11].
-
-لو ظهر أي خطأ جديد في الـ Console بعد التحديث، ابعت لي صورته ونكمله فورًا.
